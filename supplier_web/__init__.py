@@ -99,6 +99,7 @@ def create_app(database=None, testing=False):
         i=change("INSERT INTO suppliers(name,category,contact,status) VALUES(?,?,?,?)",(name,d.get("category",""),d.get("contact",""),status))
         return output({"id":i},"suppliers")
     @app.post("/suppliers/<int:i>")
+    @app.put("/api/suppliers/<int:i>")
     @app.patch("/api/suppliers/<int:i>")
     @permit("admin","staff")
     def edit_supplier(i):
@@ -109,11 +110,33 @@ def create_app(database=None, testing=False):
         change("UPDATE suppliers SET name=?,category=?,contact=?,status=? WHERE id=?",(name,d.get("category",old["category"]),d.get("contact",old["contact"]),status,i))
         return output({"id":i},"suppliers")
     @app.post("/suppliers/<int:i>/archive")
-    @app.delete("/api/suppliers/<int:i>")
     @permit("admin")
     def archive(i):
         change("UPDATE suppliers SET status='Неактивен' WHERE id=?",(i,))
         return output({"archived":i},"suppliers")
+
+    @app.delete("/api/suppliers/<int:i>")
+    @permit("admin")
+    def delete_supplier(i):
+        with core.db() as con:
+            supplier = con.execute(
+                "SELECT id FROM suppliers WHERE id=?", (i,)
+            ).fetchone()
+            if supplier is None:
+                abort(404)
+            count = con.execute(
+                "SELECT COUNT(*) FROM suppliers"
+            ).fetchone()[0]
+            if count <= 1:
+                abort(400, "Cannot delete the last supplier")
+            con.execute(
+                "DELETE FROM scores WHERE supplier_id=?", (i,)
+            )
+            con.execute(
+                "DELETE FROM suppliers WHERE id=?", (i,)
+            )
+        return jsonify(deleted=i), 200
+
     @app.route("/profile",methods=["GET","POST"])
     @permit()
     def profile():
