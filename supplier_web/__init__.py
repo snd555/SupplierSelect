@@ -80,7 +80,11 @@ def create_app(database=None, testing=False):
     @app.get("/dashboard")
     @permit()
     def dashboard():
-        counts={t:rows("SELECT COUNT(*) n FROM "+t)[0]["n"] for t in ("suppliers","datasets","history")}
+        counts = {
+            "suppliers": rows("SELECT COUNT(*) n FROM suppliers")[0]["n"],
+            "datasets": rows("SELECT COUNT(*) n FROM datasets")[0]["n"],
+            "history": rows("SELECT COUNT(*) n FROM history")[0]["n"]
+        }
         return render_template("dashboard.html",counts=counts,history=rows("SELECT * FROM history ORDER BY id DESC LIMIT 8"))
     @app.get("/suppliers")
     @app.get("/api/suppliers")
