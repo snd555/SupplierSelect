@@ -16,3 +16,12 @@ __pycache__/
 .idea/
 .vscode/
 reports_output/
+
+# Local installation scripts
+/setup_web.py
+/upgrade_supplier_insights.py
+
+# Local test results
+/test-results.xml
+/load_results/
+/reports_output/
