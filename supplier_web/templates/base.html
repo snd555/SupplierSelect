@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SupplierSelect — Workspace</title>
+<link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static',filename='insights.css') }}">
+</head>
+<body class="{{ 'workspace-body' if user else 'guest-body' }}">
+
+{% if user %}
+<aside class="workspace-sidebar">
+<a class="brand" href="/">
+<span class="brand-icon">◈</span> SupplierSelect
+</a>
+
+<button id="menu" aria-label="Открыть меню">☰</button>
+
+<nav id="nav">
+<div class="nav-caption">РАБОЧЕЕ ПРОСТРАНСТВО</div>
+
+{% for path, symbol, label in [
+('/dashboard','▦','Обзор системы'),
+('/suppliers','▤','Поставщики'),
+('/analysis','◈','Аналитика'),
+('/history','◷','История решений')
+] %}
+<a class="{{ 'active' if request.path == path else '' }}"
+href="{{ path }}">
+<span class="nav-icon">{{ symbol }}</span>{{ label }}
+</a>
+{% endfor %}
+
+<a href="/monitor" class="{{ 'active' if request.path == '/monitor' else '' }}"><span class="nav-icon">◉</span> Мониторинг и карта</a>
+{% if user.role in ['admin','staff'] %}
+<a class="{{ 'active' if request.path == '/scores' else '' }}"
+href="/scores"><span class="nav-icon">▥</span>Оценки</a>
+{% endif %}
+
+<div class="nav-caption">ИНСТРУМЕНТЫ</div>
+
+<a href="/export"><span class="nav-icon">↓</span>Экспорт Excel</a>
+
+<div class="nav-caption">АККАУНТ</div>
+
+<a class="{{ 'active' if request.path == '/profile' else '' }}"
+href="/profile"><span class="nav-icon">◎</span>Мой профиль</a>
+
+{% if user.role == 'admin' %}
+<a class="{{ 'active' if request.path == '/admin' else '' }}"
+href="/admin"><span class="nav-icon">⚙</span>Админ-панель</a>
+{% endif %}
+
+<a href="/"><span class="nav-icon">⌂</span>На главную</a>
+
+<div class="sidebar-account">
+<div class="user-avatar">{{ user.full_name[0]|upper }}</div>
+<div class="account-info">
+<strong>{{ user.full_name }}</strong>
+<small>{{ user.role|upper }}</small>
+</div>
+</div>
+
+<form method="post" action="/logout">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<button class="logout-button">Выйти из аккаунта</button>
+</form>
+</nav>
+</aside>
+{% else %}
+<header class="guest-header">
+<a class="brand" href="/">
+<span class="brand-icon">◈</span> SupplierSelect
+</a>
+<div class="guest-links">
+<a href="/login">Войти</a>
+<a class="button" href="/register">Регистрация</a>
+</div>
+</header>
+{% endif %}
+
+<main class="{{ 'workspace-main' if user else 'guest-main' }}">
+{% if user %}
+<div class="workspace-topbar">
+<span>SupplierSelect / Workspace</span>
+<span class="online-status">● Система активна</span>
+</div>
+{% endif %}
+
+{% for m in get_flashed_messages() %}
+<div class="notice">{{ m }}</div>
+{% endfor %}
+
+{% block body %}{% endblock %}
+</main>
+
+<script src="{{ url_for('static',filename='app.js') }}"></script>
+<script defer src="{{ url_for('static',filename='insights.js') }}"></script>
+</body>
+</html>
