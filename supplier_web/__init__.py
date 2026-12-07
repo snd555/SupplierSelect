@@ -203,7 +203,11 @@ def create_app(database=None, testing=False):
             d=data(); did,sid,cid=map(int,(d["dataset_id"],d["supplier_id"],d["criterion_id"])); value=float(d["value"])
             if not math.isfinite(value) or value<0: raise ValueError("Некорректная оценка")
             for table,i in (("datasets",did),("suppliers",sid),("criteria",cid)):
-                if not rows("SELECT id FROM "+table+" WHERE id=?",(i,)): abort(404)
+                if not rows({
+                "datasets": "SELECT id FROM datasets WHERE id=?",
+                "suppliers": "SELECT id FROM suppliers WHERE id=?",
+                "criteria": "SELECT id FROM criteria WHERE id=?"
+            }[table], (i,)): abort(404)
             change("INSERT INTO scores VALUES(?,?,?,?) ON CONFLICT(dataset_id,supplier_id,criterion_id) DO UPDATE SET value=excluded.value",(did,sid,cid,value))
             return redirect(url_for("scores"))
         return render_template("scores.html",datasets=rows("SELECT * FROM datasets"),suppliers=rows("SELECT * FROM suppliers"),criteria=rows("SELECT * FROM criteria"))
